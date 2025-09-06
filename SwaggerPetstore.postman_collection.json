@@ -1,0 +1,292 @@
+{
+	"info": {
+		"_postman_id": "8c9a6c0c-4371-463f-a542-23f2e2c4797d",
+		"name": "SwaggerPetstore",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47078764",
+		"_collection_link": "https://www.postman.com/descent-module-meteorologist-34559683-2564549/workspace/myproject/collection/47078764-8c9a6c0c-4371-463f-a542-23f2e2c4797d?action=share&source=collection_link&creator=47078764"
+	},
+	"item": [
+		{
+			"name": "Create list of user",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Generate a random number between 1 and 100\r",
+							"var randomNo = Math.floor(Math.random() * 100 + 1);\r",
+							"\r",
+							"// Generate a random alphanumeric string\r",
+							"var randomStrng = Math.random().toString(36).substring(2);\r",
+							"\r",
+							"// Set environment variables\r",
+							"pm.environment.set(\"Env_ID\", randomNo);\r",
+							"pm.environment.set(\"Env_UN\", \"gowdazz\" + randomStrng);\r",
+							"pm.environment.set(\"Env_FIRST\", \"Jeevan\" + randomStrng);\r",
+							"pm.environment.set(\"Env_LAST\", \"Appu\" + randomStrng);\r",
+							"pm.environment.set(\"Env_EMAIL\", \"demo\" + randomStrng + \"@gmail.com\");\r",
+							"pm.environment.set(\"Env_PWD\", randomStrng);\r",
+							"pm.environment.set(\"Env_phone\", \"9897464100\");  // Static phone number\r",
+							"pm.environment.set(\"Env_USST\", 27);  // Random user status number\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"var jsonData = pm.response.json();\r",
+							"pm.environment.set(\"Env_CODE\", jsonData.code);\r",
+							"console.log(\"Swagger petstore code is: \"+pm.environment.get(\"Env_CODE\"));\r",
+							"\r",
+							"pm.test(\"Message contains data\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Check if the message is not empty\r",
+							"    pm.expect(jsonData.message).to.not.be.empty;\r",
+							"    \r",
+							"    // Optionally, check if the message contains a specific string\r",
+							"    pm.expect(jsonData.message).to.include(\"ok\");  // Example check for \"ok\"\r",
+							"});\r",
+							"\r",
+							"console.log(\"Swagger petstore id: \" + pm.environment.get(\"Env_ID\"));\r",
+							"console.log(\"Swagger petstore user name: \" + pm.environment.get(\"Env_UN\"));\r",
+							"console.log(\"Swagger petstore first name: \" + pm.environment.get(\"Env_FIRST\"));\r",
+							"console.log(\"Swagger petstore last name: \" + pm.environment.get(\"Env_LAST\"));\r",
+							"console.log(\"Swagger petstore email: \" + pm.environment.get(\"Env_EMAIL\"));\r",
+							"\r",
+							"\r",
+							"pm.test(\"Print raw phone number and userStatus from request body\", function () {\r",
+							"    // Get the raw body of the request\r",
+							"    var rawBody = pm.request.body.raw;\r",
+							"    \r",
+							"    // Parse the raw JSON\r",
+							"    var jsonData = JSON.parse(rawBody);\r",
+							"    \r",
+							"    // Assuming the request body is an array with one object\r",
+							"    var phone = jsonData[0].phone;    \r",
+							"    console.log(\"Swagger petstore phone: \", phone);\r",
+							"});\r",
+							"\r",
+							"console.log(\"Swagger petstore userStatus: \" + pm.environment.get(\"Env_USST\"));\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "accept",
+						"value": "application/json"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n  \"id\": \"{{Env_ID}}\",\r\n  \"username\": \"{{Env_UN}}\",\r\n  \"firstName\": \"{{Env_FIRST}}\",\r\n  \"lastName\": \"{{Env_LAST}}\",\r\n  \"email\": \"{{Env_EMAIL}}\",\r\n  \"password\": \"{{Env_PWD}}\",\r\n  \"phone\": \"{{Env_phone}}\",\r\n  \"userStatus\": \"{{Env_USST}}\"\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://petstore.swagger.io/v2/user/createWithList",
+					"protocol": "https",
+					"host": [
+						"petstore",
+						"swagger",
+						"io"
+					],
+					"path": [
+						"v2",
+						"user",
+						"createWithList"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get user details",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://petstore.swagger.io/v2/user/{{Env_UN}}",
+					"protocol": "https",
+					"host": [
+						"petstore",
+						"swagger",
+						"io"
+					],
+					"path": [
+						"v2",
+						"user",
+						"{{Env_UN}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update user",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Generate a random number between 1 and 100\r",
+							"var randomNo = Math.floor(Math.random() * 100 + 1);\r",
+							"pm.environment.set(\"Env_USST\", randomNo);  // Random user status number\r",
+							"\r",
+							"pm.environment.set(\"Env_phone\", \"7748480044\");  // Static phone number\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code verified\", function () {\r",
+							"pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "\r\n{\r\n  \"id\": \"{{Env_ID}}\",\r\n  \"username\": \"{{Env_UN}}\",\r\n  \"firstName\": \"{{Env_FIRST}}\",\r\n  \"lastName\": \"{{Env_LAST}}\",\r\n  \"email\": \"{{Env_EMAIL}}\",\r\n  \"password\": \"{{Env_PWD}}\",\r\n  \"phone\": \"{{Env_phone}}\",  // Static phone number\r\n  \"userStatus\": \"{{Env_USST}}\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://petstore.swagger.io/v2/user/{{Env_UN}}",
+					"protocol": "https",
+					"host": [
+						"petstore",
+						"swagger",
+						"io"
+					],
+					"path": [
+						"v2",
+						"user",
+						"{{Env_UN}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete user",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Unset environment variables\r",
+							"pm.environment.unset(\"Env_ID\");\r",
+							"pm.environment.unset(\"Env_UN\");\r",
+							"pm.environment.unset(\"Env_FIRST\");\r",
+							"pm.environment.unset(\"Env_LAST\");\r",
+							"pm.environment.unset(\"Env_EMAIL\");\r",
+							"pm.environment.unset(\"Env_PWD\");\r",
+							"pm.environment.unset(\"Env_phone\");\r",
+							"pm.environment.unset(\"Env_USST\");\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://petstore.swagger.io/v2/user/{{Env_UN}}",
+					"protocol": "https",
+					"host": [
+						"petstore",
+						"swagger",
+						"io"
+					],
+					"path": [
+						"v2",
+						"user",
+						"{{Env_UN}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
