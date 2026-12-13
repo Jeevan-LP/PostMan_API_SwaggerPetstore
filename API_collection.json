@@ -1,0 +1,365 @@
+{
+  "info": {
+    "_postman_id": "44c5c4f8-4d13-4589-815f-41fc53a94a24",
+    "name": "API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47078764",
+    "_collection_link": "https://go.postman.co/collection/47078764-44c5c4f8-4d13-4589-815f-41fc53a94a24?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth - CreateToken",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsondata = pm.response.json();",
+              "",
+              "pm.test('Auth - CreateToken', function () {",
+              "",
+              "    // Status code validation",
+              "    pm.response.to.have.status(200);",
+              "",
+              "    // Response time validation",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "",
+              "    // Validate token is not null",
+              "    pm.expect(jsondata.token).to.not.be.null;",
+              "",
+              "    // Validate token key exists",
+              "    pm.expect(jsondata).to.have.property('token');",
+              "",
+              "    // Print token",
+              "    console.log(`tokens: ${jsondata.token}`);",
+              "",
+              "    // Store token globally",
+              "    pm.globals.set('tokens_global', jsondata.token);",
+              "",
+              "    //Headers Validate",
+              "    pm.expect(pm.response.headers.has('Server')).to.be.true;//hearder exists",
+              "    pm.expect(pm.response.headers.get('Server')).to.includes('Heroku');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\" : \"admin\",\r\n    \"password\" : \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url_collection}}/auth",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Booking - CreateBooking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsondata=pm.response.json();",
+              "",
+              "pm.test('Booking - CreateBooking', function(){",
+              "",
+              "    //basic validation",
+              "    pm.expect(pm.response.code).to.be.eql(200);",
+              "    pm.expect(pm.response.status).to.be.eql(\"OK\");",
+              "    pm.expect(pm.response.responseTime).to.be.above(100);",
+              "",
+              "    //validate response body",
+              "    pm.expect(jsondata).to.have.property('bookingid');",
+              "    pm.expect(jsondata.booking.totalprice).to.eql(Number(pm.environment.get(\"id_totalprice\")));",
+              "",
+              "    pm.expect(jsondata.booking).to.have.property('lastname');",
+              "    pm.expect(jsondata.booking.lastname).to.eql(pm.environment.get(\"id_lastname\"));",
+              "",
+              "    pm.expect(jsondata.booking).to.have.property('depositpaid');",
+              "    pm.expect(jsondata.booking.depositpaid).to.eql(true);",
+              "",
+              "    //validate headers",
+              "    pm.expect(pm.response.headers.has('X-Powered-By')).to.be.true;",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.includes('application/json; charset=utf-8');",
+              "",
+              "    //environment set id_env",
+              "    pm.environment.set('id_env', jsondata.bookingid);",
+              "",
+              "})"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let ramNum = Math.floor(Math.random()*1000-100);",
+              "let ramSTR = Math.random().toString(36).substring(2, 6);",
+              "pm.environment.set(\"id_totalprice\", ramNum);",
+              "pm.environment.set(\"id_lastname\", ramSTR);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\" : \"Jim\",\r\n    \"lastname\" : \"{{id_lastname}}\",\r\n    \"totalprice\" : {{id_totalprice}},\r\n    \"depositpaid\" : true,\r\n    \"bookingdates\" : {\r\n        \"checkin\" : \"2018-01-01\",\r\n        \"checkout\" : \"2019-01-01\"\r\n    },\r\n    \"additionalneeds\" : \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url_collection}}/booking",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Booking - GetBooking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking - GetBooking', function(){",
+              "",
+              "    //basic validation",
+              "    pm.expect(pm.response.code).to.be.eql(200);",
+              "    pm.expect(pm.response.status).to.be.eql(\"OK\");",
+              "    pm.expect(pm.response.responseTime).to.be.above(100);",
+              "    ",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url_collection}}/booking/{{id_env}}",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "booking",
+            "{{id_env}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Booking - UpdateBooking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking - UpdateBooking', function(){",
+              "",
+              "    //basic validation",
+              "    pm.expect(pm.response.code).to.be.eql(200);",
+              "    pm.expect(pm.response.status).to.be.eql(\"OK\");",
+              "    pm.expect(pm.response.responseTime).to.be.above(100);",
+              "    ",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{tokens_global}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\" : \"James\",\r\n    \"lastname\" : \"Brown\",\r\n    \"totalprice\" : 111,\r\n    \"depositpaid\" : true,\r\n    \"bookingdates\" : {\r\n        \"checkin\" : \"2018-01-01\",\r\n        \"checkout\" : \"2019-01-01\"\r\n    },\r\n    \"additionalneeds\" : \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url_collection}}/booking/{{id_env}}",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "booking",
+            "{{id_env}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Booking - PartialUpdateBooking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Booking - GetBooking', function(){",
+              "",
+              "    //basic validation",
+              "    pm.expect(pm.response.code).to.be.eql(200);",
+              "    pm.expect(pm.response.status).to.be.eql(\"OK\");",
+              "    pm.expect(pm.response.responseTime).to.be.above(100);",
+              "    ",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{tokens_global}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\" : \"jeevan\",\r\n    \"lastname\" : \"appu\"\r\n}\r\n//path of file: C:\\Excel\\Postman",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url_collection}}/booking/{{id_env}}",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "booking",
+            "{{id_env}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Booking - DeleteBooking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.globals.unset('tokens_global');",
+              "pm.environment.unset('id_env');",
+              "//pm.collectionVariables.unset('url_collection');"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{tokens_global}}"
+          }
+        ],
+        "url": {
+          "raw": "{{url_collection}}/booking/{{id_env}}}}",
+          "host": [
+            "{{url_collection}}"
+          ],
+          "path": [
+            "booking",
+            "{{id_env}}}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
